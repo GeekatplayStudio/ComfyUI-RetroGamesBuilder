@@ -171,8 +171,11 @@ Retro.engines.platformer = ({ W, H, TILE, spec, levels, save, run, validating, c
       if (enemy.hp > damage && !instant) { enemy.hp -= damage; enemy.hurtUntil = this.elapsed + 250; playAnimation(enemy, "hurt"); return; }
       const guardian = enemy.kind === "guardian";
       run.score += guardian ? 1000 : 200;
-      enemy.disableBody(true, false); playAnimation(enemy, "defeat");
-      this.time.delayedCall(600, () => enemy.destroy()); this.showHud();
+      // Only the body stops: an inactive sprite would freeze instead of playing its defeat animation.
+      enemy.disableBody(false, false); enemy.clearTint(); playAnimation(enemy, "defeat");
+      if (!enemy.body.allowGravity && !save.reducedMotion) this.tweens.add({ targets: enemy, y: enemy.y + 40, duration: 700, ease: "Quad.easeIn" });
+      this.tweens.add({ targets: enemy, alpha: 0, delay: guardian ? 1600 : 900, duration: 400, onComplete: () => enemy.destroy() });
+      this.showHud();
       if (guardian) { sound(this, "victory", 0.7); this.say("face_hero", `${this.level.world.guardian.name} is defeated! The way is open.`, 2600); }
     }
     hurt(fall = false, damage = 1) {

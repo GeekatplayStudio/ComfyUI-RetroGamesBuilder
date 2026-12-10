@@ -299,6 +299,12 @@ Retro.engines.shooter = ({ W, H, spec, levels, save, run, validating, color, tex
         run.score += CRAFT[enemy.kind].score; sound(this, "stomp", 0.5);
         if (enemy.kind !== "fighter" || enemy.id % 3 === 0) for (let n = 0; n < CRAFT[enemy.kind].medals; n++) this.spawnItem(enemy.x + (n - 1) * 20, enemy.y, "medal");
       }
+      // A wreck takes the craft's place: it flashes, then spins, shrinks and fades while the sparks fly.
+      const big = enemy === this.boss;
+      const wreck = this.add.image(enemy.x, enemy.y, enemy.texture.key).setFlipY(enemy.flipY).setAngle(enemy.angle).setScale(enemy.scaleX).setDepth(enemy.depth).setTintFill(0xffffff);
+      this.time.delayedCall(70, () => wreck.active && wreck.setTint(0xff9a6a));
+      this.tweens.add({ targets: wreck, angle: wreck.angle + (save.reducedMotion ? 0 : enemy.x < W / 2 ? -120 : 120), scale: enemy.scaleX * 0.3,
+                        y: enemy.y + (enemy.kind === "turret" ? 0 : 30), alpha: 0, duration: big ? 1200 : 500, ease: "Quad.easeIn", onComplete: () => wreck.destroy() });
       enemy.destroy(); this.showHud();
     }
     collide() {
