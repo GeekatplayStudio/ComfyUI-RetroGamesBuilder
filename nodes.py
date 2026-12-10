@@ -7,7 +7,7 @@ import shutil
 import subprocess
 import time
 
-from PIL import Image
+from PIL import Image, ImageOps
 import torch
 
 import comfy.model_management
@@ -207,9 +207,14 @@ def generate_assets(plan, tasks, references):
                     save_record(name, record)
                 with Image.open(raw_path) as source:
                     raw = source.copy()
+                if role == "item" and attempt == ATTEMPTS - 1:
+                    # An item the frame still cuts on the last try (a hanging chain, a long spike row) keeps the cut edge instead of failing the run.
+                    raw = raw.convert("RGB")
+                    raw = ImageOps.expand(raw, 16, fill=raw.getpixel((0, 0)))
+                    save_png(raw, raw_path)
                 try:
-                    # A character cut by the image border is rendered again (wide wingspans often reach it).
-                    subject = isolate_subject(raw) if role in CHARACTERS else None
+                    # A character or item cut by the image border is rendered again (wide wingspans and spike rows often reach it).
+                    subject = isolate_subject(raw) if role in CHARACTERS or role == "item" else None
                     # Every animation sheet copies the concept, so a concept standing on ground or a shadow is rendered again.
                     if role in ANIMATED and base_width(subject) > 0.6 and not fresh and attempt < ATTEMPTS - 1:
                         continue
