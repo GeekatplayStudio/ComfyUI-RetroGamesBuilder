@@ -124,6 +124,10 @@ The pack makes no internet requests. The LLM address must be a loopback address,
 - Generated animation should be reviewed before publishing; contact sheets and GIFs for every character are saved in `source/previews`.
 - Generated artwork and music follow the terms of the models you use.
 
+## Future expansion
+
+Planned genres: horizontal shooter, endless runner, puzzle platformer, side-scrolling brawler, top-down explorer, top-down racer, maze chase, brick breaker and tower defense, plus water levels, armor on the in-game sprite, two-player play and a level editor. See [ROADMAP.md](ROADMAP.md).
+
 ## Development
 
 ```
