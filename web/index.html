@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="author" content="Geekatplay Studio - Vladimir Chopine">
+  <title>Retro Game</title>
+  <style>
+    @font-face { font-family: Retro; src: url("vendor/DejaVuSans.ttf") format("truetype"); font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #080d19; color: #f3f5ff; font-family: Retro, system-ui, sans-serif; }
+    #game { width: 100vw; height: 100dvh; }
+    canvas { display: block; image-rendering: pixelated; }
+    #notice { position: fixed; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; }
+    #notice[hidden] { display: none; }
+    #notice p { max-width: 42rem; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="Platform game. Arrow keys or A D move, Space, Up, W or Z jump, Shift runs, X fires, Escape or P pauses. Gamepads and touch controls are supported. Menus use arrow keys or Tab and Enter."></main>
+  <section id="notice" role="status"><h1>Loading your adventure…</h1><p>All game files run locally.</p></section>
+  <script src="vendor/phaser.min.js"></script>
+  <script src="runtime.js"></script>
+</body>
+</html>

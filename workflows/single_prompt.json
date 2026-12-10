@@ -1,0 +1,956 @@
+{
+  "id": "fd504ca9-9f7e-52d0-b76a-7370e4b46443",
+  "revision": 0,
+  "last_node_id": 19,
+  "last_link_id": 21,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "GeekatplayRetroPlan",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        440,
+        320
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "plan",
+          "type": "RETRO_PLAN",
+          "links": [
+            2,
+            5,
+            7,
+            11,
+            14
+          ]
+        },
+        {
+          "name": "story",
+          "type": "STRING",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayRetroPlan"
+      },
+      "widgets_values": [
+        "Create a classic side-scrolling platformer about dragons.",
+        -1,
+        0,
+        "platformer",
+        "from prompt"
+      ]
+    },
+    {
+      "id": 2,
+      "type": "PreviewAny",
+      "pos": [
+        500,
+        0
+      ],
+      "size": [
+        960,
+        520
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 1
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [
+        null,
+        null,
+        null
+      ],
+      "title": "Story, characters, worlds and interface text"
+    },
+    {
+      "id": 3,
+      "type": "GeekatplayRetroLevels",
+      "pos": [
+        0,
+        640
+      ],
+      "size": [
+        440,
+        120
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "RETRO_PLAN",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "campaign",
+          "type": "RETRO_CAMPAIGN",
+          "links": [
+            15
+          ]
+        },
+        {
+          "name": "level_maps",
+          "type": "IMAGE",
+          "links": [
+            3
+          ]
+        },
+        {
+          "name": "level_list",
+          "type": "STRING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayRetroLevels"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 4,
+      "type": "PreviewImage",
+      "pos": [
+        500,
+        640
+      ],
+      "size": [
+        960,
+        540
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 3
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Level design maps"
+    },
+    {
+      "id": 5,
+      "type": "PreviewAny",
+      "pos": [
+        1500,
+        640
+      ],
+      "size": [
+        700,
+        540
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 4
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [
+        null,
+        null,
+        null
+      ],
+      "title": "Level list"
+    },
+    {
+      "id": 6,
+      "type": "GeekatplayRetroCharacters",
+      "pos": [
+        0,
+        1280
+      ],
+      "size": [
+        440,
+        160
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "RETRO_PLAN",
+          "link": 5
+        }
+      ],
+      "outputs": [
+        {
+          "name": "characters",
+          "type": "RETRO_ASSETS",
+          "links": [
+            8,
+            16
+          ]
+        },
+        {
+          "name": "character_sheets",
+          "type": "IMAGE",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayRetroCharacters"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 7,
+      "type": "PreviewImage",
+      "pos": [
+        500,
+        1280
+      ],
+      "size": [
+        960,
+        540
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 6
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Characters, animation states and storyteller faces"
+    },
+    {
+      "id": 8,
+      "type": "GeekatplayRetroArt",
+      "pos": [
+        0,
+        1920
+      ],
+      "size": [
+        440,
+        140
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "RETRO_PLAN",
+          "link": 7
+        },
+        {
+          "name": "characters",
+          "type": "RETRO_ASSETS",
+          "link": 8
+        }
+      ],
+      "outputs": [
+        {
+          "name": "art",
+          "type": "RETRO_ASSETS",
+          "links": [
+            17
+          ]
+        },
+        {
+          "name": "scenes",
+          "type": "IMAGE",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "art_kits",
+          "type": "IMAGE",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayRetroArt"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 9,
+      "type": "PreviewImage",
+      "pos": [
+        500,
+        1920
+      ],
+      "size": [
+        960,
+        540
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 9
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Splash and story scenes, world backgrounds"
+    },
+    {
+      "id": 10,
+      "type": "PreviewImage",
+      "pos": [
+        1500,
+        1920
+      ],
+      "size": [
+        960,
+        540
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 10
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Tiles, items, flag and exit per world"
+    },
+    {
+      "id": 11,
+      "type": "GeekatplayRetroExport",
+      "pos": [
+        0,
+        3200
+      ],
+      "size": [
+        640,
+        1100
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "RETRO_PLAN",
+          "link": 14
+        },
+        {
+          "name": "campaign",
+          "type": "RETRO_CAMPAIGN",
+          "link": 15
+        },
+        {
+          "name": "characters",
+          "type": "RETRO_ASSETS",
+          "link": 16
+        },
+        {
+          "name": "art",
+          "type": "RETRO_ASSETS",
+          "link": 17
+        },
+        {
+          "name": "music",
+          "type": "RETRO_MUSIC",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "game_directory",
+          "type": "STRING",
+          "links": []
+        },
+        {
+          "name": "report",
+          "type": "STRING",
+          "links": [
+            21
+          ]
+        },
+        {
+          "name": "levels",
+          "type": "IMAGE",
+          "links": [
+            19
+          ]
+        },
+        {
+          "name": "interface",
+          "type": "IMAGE",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayRetroExport"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 12,
+      "type": "PreviewImage",
+      "pos": [
+        700,
+        3200
+      ],
+      "size": [
+        960,
+        540
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 19
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Final levels with art (after route repairs)"
+    },
+    {
+      "id": 13,
+      "type": "PreviewImage",
+      "pos": [
+        1700,
+        3200
+      ],
+      "size": [
+        960,
+        540
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 20
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewImage"
+      },
+      "widgets_values": [],
+      "title": "Interface tour screenshots"
+    },
+    {
+      "id": 14,
+      "type": "PreviewAny",
+      "pos": [
+        700,
+        3780
+      ],
+      "size": [
+        960,
+        160
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 21
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [
+        null,
+        null,
+        null
+      ],
+      "title": "Report"
+    },
+    {
+      "id": 15,
+      "type": "GeekatplayRetroMusic",
+      "pos": [
+        0,
+        2560
+      ],
+      "size": [
+        440,
+        140
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "plan",
+          "type": "RETRO_PLAN",
+          "link": 11
+        }
+      ],
+      "outputs": [
+        {
+          "name": "music",
+          "type": "RETRO_MUSIC",
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "soundtrack",
+          "type": "AUDIO",
+          "links": [
+            12
+          ]
+        },
+        {
+          "name": "track_list",
+          "type": "STRING",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GeekatplayRetroMusic"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 16,
+      "type": "PreviewAudio",
+      "pos": [
+        500,
+        2560
+      ],
+      "size": [
+        500,
+        160
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 12
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAudio"
+      },
+      "widgets_values": [],
+      "title": "Soundtrack preview (20 seconds of every track)"
+    },
+    {
+      "id": 17,
+      "type": "PreviewAny",
+      "pos": [
+        1100,
+        2560
+      ],
+      "size": [
+        1100,
+        520
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "source",
+          "type": "*",
+          "link": 13
+        }
+      ],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "PreviewAny"
+      },
+      "widgets_values": [
+        null,
+        null,
+        null
+      ],
+      "title": "Track list"
+    },
+    {
+      "id": 18,
+      "type": "MarkdownNote",
+      "pos": [
+        -1000,
+        -50
+      ],
+      "size": [
+        900,
+        1180
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "# Geekatplay Retro Game Maker\n\n**Geekatplay Studio - Vladimir Chopine** · [geekatplay.com](https://geekatplay.com)\n\nOne prompt makes a complete run-and-jump platformer: story, levels, animated characters, art, music, play-testing and a web export.\n\n## How to use\n\n1. Write your game idea in **1 · Story & Game Plan**. Name a count to change the campaign size, for example \"60 levels in six worlds\".\n   Pick a **genre** (platformer, dungeon crawler or vertical shooter) and a **style** (fantasy, sci-fi, realistic, cartoon, steampunk, spooky, underwater, or \"from prompt\" to let your prompt decide).\n2. Queue the workflow once. Every step previews its work: story, level maps, animated characters, art, music, and the finished levels.\n3. On **6 · Build, Test & Export Game**, press **Play** to try the game, **Download ZIP** to share it, or regenerate one asset or world.\n\nRe-queueing reuses every finished image, sheet and track. A new prompt or seed starts a new game project.\n\nThe game is saved to `ComfyUI/output/retro_games/<project>/game` with `game.zip` beside it. To play it elsewhere, upload the `game` folder to any static web host, or run `python -m http.server` inside it.\n"
+      ],
+      "title": "How to use"
+    },
+    {
+      "id": 19,
+      "type": "MarkdownNote",
+      "pos": [
+        -1000,
+        1870
+      ],
+      "size": [
+        900,
+        1240
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## Models (download once)\n\nNothing downloads automatically. Put each file in the folder shown; the names are set in `config.json` in the pack folder.\n\n**Art — Flux.2 Klein 4B** (steps 3 and 4)\n\n- [flux-2-klein-4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors) → `models/diffusion_models/`\n- [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors) → `models/text_encoders/`\n- [flux2-vae.safetensors](https://huggingface.co/Comfy-Org/flux2-dev/resolve/main/split_files/vae/flux2-vae.safetensors) → `models/vae/`\n\n**Music — ACE-Step 1.5 XL SFT** (step 5)\n\n- [acestep_v1.5_xl_sft_bf16.safetensors](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/main/split_files/diffusion_models/acestep_v1.5_xl_sft_bf16.safetensors) → `models/diffusion_models/`\n- [qwen_0.6b_ace15.safetensors](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/main/split_files/text_encoders/qwen_0.6b_ace15.safetensors) → `models/text_encoders/`\n- [qwen_4b_ace15.safetensors](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/main/split_files/text_encoders/qwen_4b_ace15.safetensors) → `models/text_encoders/`\n- [ace_1.5_vae.safetensors](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files/resolve/main/split_files/vae/ace_1.5_vae.safetensors) → `models/vae/`\n\n**Story — local LLM** (step 1)\n\n- Install [Ollama](https://ollama.com/download), then run `ollama pull gemma3:12b` once. Keep Ollama running while you queue.\n\n**Play-testing** (step 6)\n\n- [Node.js 22 or newer](https://nodejs.org) and Chrome, Edge or Chromium. Set the `RETRO_BROWSER` environment variable to use another Chromium browser.\n\n```\n📂 ComfyUI/\n└── 📂 models/\n    ├── 📂 diffusion_models/\n    │   ├── flux-2-klein-4b.safetensors\n    │   └── acestep_v1.5_xl_sft_bf16.safetensors\n    ├── 📂 text_encoders/\n    │   ├── qwen_3_4b.safetensors\n    │   ├── qwen_0.6b_ace15.safetensors\n    │   └── qwen_4b_ace15.safetensors\n    └── 📂 vae/\n        ├── flux2-vae.safetensors\n        └── ace_1.5_vae.safetensors\n```\n"
+      ],
+      "title": "Setup: models and tools"
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      1,
+      2,
+      0,
+      "STRING"
+    ],
+    [
+      2,
+      1,
+      0,
+      3,
+      0,
+      "RETRO_PLAN"
+    ],
+    [
+      3,
+      3,
+      1,
+      4,
+      0,
+      "IMAGE"
+    ],
+    [
+      4,
+      3,
+      2,
+      5,
+      0,
+      "STRING"
+    ],
+    [
+      5,
+      1,
+      0,
+      6,
+      0,
+      "RETRO_PLAN"
+    ],
+    [
+      6,
+      6,
+      1,
+      7,
+      0,
+      "IMAGE"
+    ],
+    [
+      7,
+      1,
+      0,
+      8,
+      0,
+      "RETRO_PLAN"
+    ],
+    [
+      8,
+      6,
+      0,
+      8,
+      1,
+      "RETRO_ASSETS"
+    ],
+    [
+      9,
+      8,
+      1,
+      9,
+      0,
+      "IMAGE"
+    ],
+    [
+      10,
+      8,
+      2,
+      10,
+      0,
+      "IMAGE"
+    ],
+    [
+      11,
+      1,
+      0,
+      15,
+      0,
+      "RETRO_PLAN"
+    ],
+    [
+      12,
+      15,
+      1,
+      16,
+      0,
+      "AUDIO"
+    ],
+    [
+      13,
+      15,
+      2,
+      17,
+      0,
+      "STRING"
+    ],
+    [
+      14,
+      1,
+      0,
+      11,
+      0,
+      "RETRO_PLAN"
+    ],
+    [
+      15,
+      3,
+      0,
+      11,
+      1,
+      "RETRO_CAMPAIGN"
+    ],
+    [
+      16,
+      6,
+      0,
+      11,
+      2,
+      "RETRO_ASSETS"
+    ],
+    [
+      17,
+      8,
+      0,
+      11,
+      3,
+      "RETRO_ASSETS"
+    ],
+    [
+      18,
+      15,
+      0,
+      11,
+      4,
+      "RETRO_MUSIC"
+    ],
+    [
+      19,
+      11,
+      2,
+      12,
+      0,
+      "IMAGE"
+    ],
+    [
+      20,
+      11,
+      3,
+      13,
+      0,
+      "IMAGE"
+    ],
+    [
+      21,
+      11,
+      1,
+      14,
+      0,
+      "STRING"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 1,
+      "title": "Geekatplay Studio - Vladimir Chopine — Prompt to Platformer — 1 · Story & game plan (local LLM)",
+      "bounding": [
+        -30,
+        -50,
+        2730,
+        580
+      ],
+      "color": "#37616d",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 2,
+      "title": "2 · Level design",
+      "bounding": [
+        -30,
+        590,
+        2730,
+        600
+      ],
+      "color": "#3f6d37",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 3,
+      "title": "3 · Characters & animation",
+      "bounding": [
+        -30,
+        1230,
+        2730,
+        600
+      ],
+      "color": "#6d3758",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 4,
+      "title": "4 · World art & story scenes",
+      "bounding": [
+        -30,
+        1870,
+        2730,
+        600
+      ],
+      "color": "#6d5a37",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 5,
+      "title": "5 · Music (ACE-Step 1.5)",
+      "bounding": [
+        -30,
+        2510,
+        2730,
+        600
+      ],
+      "color": "#5a376d",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 6,
+      "title": "6 · Build, play-test & export the game",
+      "bounding": [
+        -30,
+        3150,
+        2730,
+        1200
+      ],
+      "color": "#37476d",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "config": {},
+  "extra": {
+    "ds": {
+      "offset": [
+        1060,
+        140
+      ],
+      "scale": 0.36
+    }
+  },
+  "version": 0.4
+}

@@ -1,0 +1,18 @@
+{
+  "llm_url": "http://127.0.0.1:11434/v1/chat/completions",
+  "llm_model": "gemma3:12b",
+  "llm_timeout": 900,
+  "diffusion_model": "flux-2-klein-4b.safetensors",
+  "text_encoder": "qwen_3_4b.safetensors",
+  "vae": "flux2-vae.safetensors",
+  "steps": 4,
+  "seed": 42,
+  "music_model": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "music_text_encoders": [
+    "qwen_0.6b_ace15.safetensors",
+    "qwen_4b_ace15.safetensors"
+  ],
+  "music_vae": "ace_1.5_vae.safetensors",
+  "music_steps": 40,
+  "music_cfg": 5.0
+}
