@@ -101,6 +101,8 @@ Open a workflow from `workflows/`, enter a prompt in the first node, and queue i
 
 Counts come from the prompt: "with 12 levels in 3 dungeons" or "100 levels in eight worlds". The default is 30 levels in 5 worlds. Every workflow carries notes with these model links.
 
+**Continue a game:** the story preview starts with the game's `PROJECT ID`. Paste it into `project_id` on the Story & Game Plan node and queue, from any workflow. The game keeps its own prompt, seed, genre, style and portrait photos, and only what is still missing is generated, for example after you stopped a long run. A `level_count` above 0 changes the number of levels.
+
 The game is written to `ComfyUI/output/retro_games/<game title>/game`, with `game.zip` beside it. Double-click `game/index.html` to play, or upload the `game` folder to any static web host.
 
 **Controls:** keyboard (arrows or WASD, Space/Z jump or fire, Shift run, X attack or bomb, Esc/P pause), gamepad, and touch on phones and tablets. Dungeon crawlers add Q/E or 1–5 to switch weapons, H for a potion and I or Tab for the inventory.

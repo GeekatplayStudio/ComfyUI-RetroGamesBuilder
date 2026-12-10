@@ -91,7 +91,7 @@ def build(prompt, seed, title, genre, style, intro, portraits=False):
 
     S, P, A = "STRING", "RETRO_PLAN", "RETRO_ASSETS"
     row = [0, 640, 1280, 1920, 2560, 3200]
-    plan = node(1, "GeekatplayRetroPlan", [0, row[0]], [440, 320], [], [("plan", P), ("story", S)], [prompt, seed, 0, genre, style])
+    plan = node(1, "GeekatplayRetroPlan", [0, row[0]], [440, 320], [], [("plan", P), ("story", S)], [prompt, seed, 0, genre, style, ""])
     story = node(2, "PreviewAny", [500, row[0]], [960, 520], [("source", "*")], [], [None, None, None], "Story, characters, worlds and interface text")
     levels = node(3, "GeekatplayRetroLevels", [0, row[1]], [440, 120], [("plan", P)], [("campaign", "RETRO_CAMPAIGN"), ("level_maps", "IMAGE"), ("level_list", S)])
     maps = node(4, "PreviewImage", [500, row[1]], [960, 540], [("images", "IMAGE")], [], [], "Level design maps")

@@ -54,8 +54,8 @@ def project_directory(output_root, identity):
 RESERVED_NAMES = {"CON", "PRN", "AUX", "NUL", *(f"{port}{n}" for port in ("COM", "LPT") for n in range(1, 10))}
 
 
-def name_project(base, identity, title):
-    """Rename a project folder from its identifier to the game title once; returns the folder in use."""
+def name_project(base, identity, title, settings):
+    """Rename a project folder from its identifier to the game title once and record its settings; returns the folder in use."""
     if base.name == identity:
         name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", title).strip(" .")[:60].strip(" .") or identity
         if name.split(".")[0].upper() in RESERVED_NAMES:
@@ -69,8 +69,19 @@ def name_project(base, identity, title):
         except OSError:
             # Windows refuses while a file in the folder is open elsewhere; the next run renames it.
             pass
-    write_json(base / "project.json", {"id": identity, "title": title})
+    write_json(base / "project.json", {"id": identity, "title": title, **settings})
     return base
+
+
+def saved_project(output_root, identity):
+    """A project's saved plan and settings, so its identifier alone continues the game."""
+    base = project_directory(output_root, identity)
+    plan = base / "source" / "plan.json"
+    if not plan.exists():
+        raise ValueError(f"No saved plan for game project {identity} in output/retro_games. Check the ID, or queue the game with its prompt.")
+    marker = base / "project.json"
+    settings = json.loads(marker.read_text(encoding="utf-8")) if marker.exists() else {}
+    return json.loads(plan.read_text(encoding="utf-8")), settings
 
 
 class LocalOnlyRedirects(HTTPRedirectHandler):

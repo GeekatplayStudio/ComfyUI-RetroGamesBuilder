@@ -19,7 +19,7 @@ from comfy_api.latest import io
 from .art import (RUN_CLEANUP, RUN_MOTION, RUN_VERSION, base_width, build_items, build_tile, build_tileset, face_sprite, fit_sprite, isolate_subject, pack_character_states,
                   run_cycle_guide, run_motion, save_character_previews, seamless_background, squash_cycle, state_prompts, validate_state_sheet)
 from .backend import (BRAND, ITEM_FRAMES, NAMES_PROMPT, PLANNERS, asset_inventory, build_campaign, export_game, name_project, plan_game, portrait_tasks, project_directory,
-                      rename, repair_failed_sections, review_names, save_png, validate_spec, write_json)
+                      rename, repair_failed_sections, review_names, save_png, saved_project, validate_spec, write_json)
 from .generation import ImageRenderer, MusicRenderer, model_files
 from .music import music_tracks, save_mp3, seamless_loop
 from .previews import art_kit, batch, character_sheet, frame, level_list, level_map, story_text
@@ -34,11 +34,30 @@ WALKERS = ("hero", "patrol_w", "guardian_w")
 ATTEMPTS = 4
 
 
-def project_id(prompt, config, genre):
+def project_identity(prompt, config, genre):
     values = [prompt, config["llm_model"], config["llm_url"], config.get("seed", 42)]
     if genre != "platformer":
         values.append(genre)
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).hexdigest()[:16]
+
+
+def project_settings(prompt, seed, level_count, genre, style, project_id):
+    """Prompt, config, genre, level count and identifier of the game to build; a pasted project ID continues that saved game."""
+    config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+    identity = project_id.strip().lower()
+    if not identity:
+        prompt = styled(prompt, style)
+        if seed >= 0:
+            config["seed"] = seed
+        return prompt, config, genre, level_count, project_identity(prompt, config, genre)
+    spec, settings = saved_project(folder_paths.get_output_directory(), identity)
+    genre = spec.get("genre", "platformer")
+    if "seed" in settings:
+        config["seed"] = settings["seed"]
+    elif project_identity(spec["prompt"], config, genre) != identity:
+        raise ValueError(f"Game project {identity} predates saved project settings, and its seed or LLM settings differ from config.json. "
+                         "Queue it once with its original prompt and settings; from then on its ID continues it.")
+    return spec["prompt"], config, genre, level_count or settings.get("level_count", 0), identity
 
 
 def digest(value):
@@ -309,12 +328,9 @@ def asset_label(spec, name):
 
 class RetroPlan(io.ComfyNode):
     @classmethod
-    def fingerprint_inputs(cls, prompt="", seed=-1, level_count=0, genre="platformer", style="from prompt"):
-        prompt = styled(prompt, style)
-        config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-        if seed >= 0:
-            config["seed"] = seed
-        revisions = project_directory(folder_paths.get_output_directory(), project_id(prompt, config, genre)) / "source" / "revisions.json"
+    def fingerprint_inputs(cls, prompt="", seed=-1, level_count=0, genre="platformer", style="from prompt", project_id=""):
+        prompt, config, genre, level_count, identity = project_settings(prompt, seed, level_count, genre, style, project_id)
+        revisions = project_directory(folder_paths.get_output_directory(), identity) / "source" / "revisions.json"
         files = list(ROOT.glob("*.py")) + list((ROOT / "web").rglob("*")) + list((ROOT / "tools").glob("*.cjs")) + list((ROOT / "vendor").glob("*"))
         files.extend(model_files(config).values())
         stamps = [(str(file), file.stat().st_size, file.stat().st_mtime_ns) for file in files if file.is_file()]
@@ -334,23 +350,23 @@ class RetroPlan(io.ComfyNode):
                                    tooltip="platformer: run-and-jump worlds. dungeon: side-view dungeon rooms with weapons, chests, keys, ghosts and armor. "
                                            "shooter: vertical scrolling shooter; the craft grows with power-ups, launches bombs and fights a guardian per world."),
                     io.Combo.Input("style", options=list(STYLES), default="from prompt", optional=True,
-                                   tooltip="Setting and art style for the story, characters, art and music. from prompt: only your prompt decides.")],
+                                   tooltip="Setting and art style for the story, characters, art and music. from prompt: only your prompt decides."),
+                    io.String.Input("project_id", optional=True, default="",
+                                    tooltip="Continue a saved game: paste the PROJECT ID from the top of the story preview. "
+                                            "The game keeps its own prompt, seed, genre and style (level_count above 0 still sets the level count), and only what is missing is generated.")],
             outputs=[Plan.Output(display_name="plan"), io.String.Output(display_name="story")],
         )
 
     @classmethod
-    def execute(cls, prompt, seed=-1, level_count=0, genre="platformer", style="from prompt"):
-        if genre not in GENRES:
-            raise ValueError(f"Choose a genre: {', '.join(GENRES)}.")
-        if style not in STYLES:
-            raise ValueError(f"Choose a style: {', '.join(STYLES)}.")
-        if not prompt.strip():
-            raise ValueError("Describe the game you want to create.")
-        prompt = styled(prompt, style)
-        config = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
-        if seed >= 0:
-            config["seed"] = seed
-        identity = project_id(prompt, config, genre)
+    def execute(cls, prompt, seed=-1, level_count=0, genre="platformer", style="from prompt", project_id=""):
+        if not project_id.strip():
+            if genre not in GENRES:
+                raise ValueError(f"Choose a genre: {', '.join(GENRES)}.")
+            if style not in STYLES:
+                raise ValueError(f"Choose a style: {', '.join(STYLES)}.")
+            if not prompt.strip():
+                raise ValueError("Describe the game you want to create.")
+        prompt, config, genre, level_count, identity = project_settings(prompt, seed, level_count, genre, style, project_id)
         base = project_directory(folder_paths.get_output_directory(), identity)
         cache = local_file(base, "source")
         cache.mkdir(parents=True, exist_ok=True)
@@ -374,12 +390,14 @@ class RetroPlan(io.ComfyNode):
             write_json(plan_meta, meta)
         if level_count > 0:
             spec["level_count"] = level_count
-        base = name_project(base, identity, spec["title"])
+        base = name_project(base, identity, spec["title"], {"seed": config.get("seed", 42), "level_count": level_count})
         cache = local_file(base, "source")
         inventory = asset_inventory({**spec, "worlds": spec["worlds"][:spec["level_count"]]})
         write_json(local_file(cache, "inventory.json"), inventory)
-        plan = {"prompt": prompt, "config": config, "identity": identity, "base": str(base), "spec": spec, "inventory": inventory}
-        return io.NodeOutput(plan, story_text(spec))
+        plan = {"prompt": prompt, "config": config, "identity": identity, "base": str(base), "spec": spec, "inventory": inventory,
+                "resumed": bool(project_id.strip())}
+        story = f"PROJECT ID: {identity}\nPaste it into project_id on this node to continue this game later.\n\n{story_text(spec)}"
+        return io.NodeOutput(plan, story)
 
 
 class RetroLevels(io.ComfyNode):
@@ -424,12 +442,14 @@ class RetroCharacters(io.ComfyNode):
         for task in plan["inventory"]:
             if task["role"] not in CHARACTERS:
                 continue
-            if portraits.get(task["id"]) is None:
-                tasks.append(task)
-                continue
             reference = f"portrait_{task['id']}"
             path = local_file(cache, f"{reference}.png")
-            save_png(portrait_image(portraits[task["id"]]), path)
+            if portraits.get(task["id"]) is not None:
+                save_png(portrait_image(portraits[task["id"]]), path)
+            elif not (plan["resumed"] and path.exists()):
+                # A resumed game keeps the photos it was started with; a normal run without a photo draws the planned character.
+                tasks.append(task)
+                continue
             references[reference] = str(path)
             tasks.extend(portrait_tasks(task, reference, plan["spec"]["palette"]))
         assets, animations = generate_assets(plan, tasks, references)
