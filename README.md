@@ -141,3 +141,7 @@ Engines live in `web/engine`: `core.js` (menus, story, saves, shared level scene
 Geekatplay Retro Game Maker · Geekatplay Studio - Vladimir Chopine · [geekatplay.com](https://geekatplay.com)
 
 Built on [ComfyUI](https://github.com/comfyanonymous/ComfyUI) and [Phaser](https://phaser.io) (MIT, `vendor/PHASER-LICENSE.md`). DejaVu Sans font (`vendor/DEJAVU-LICENSE.txt`).
+
+## License
+
+MIT, see `LICENSE`.
