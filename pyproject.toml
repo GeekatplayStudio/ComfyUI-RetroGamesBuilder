@@ -1,0 +1,22 @@
+[project]
+name = "geekatplay-retro-game-maker"
+description = "Turn one prompt into a complete, original, playable retro browser game: platformer, dungeon crawler or vertical shooter. A local LLM plans the story and levels, Flux.2 Klein draws and animates the characters, ACE-Step 1.5 writes the music, and a headless browser tests every level before export. Fully local. By Geekatplay Studio - Vladimir Chopine."
+version = "1.0.0"
+license = { file = "LICENSE" }
+authors = [{ name = "Geekatplay Studio - Vladimir Chopine" }]
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["comfyui", "game", "retro", "pixel-art", "platformer", "dungeon-crawler", "shooter", "phaser", "flux2", "ace-step"]
+classifiers = ["Operating System :: OS Independent"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://geekatplay.com"
+Repository = "https://github.com/GeekatplayStudio/ComfyUI-RetroGamesBuilder"
+"Bug Tracker" = "https://github.com/GeekatplayStudio/ComfyUI-RetroGamesBuilder/issues"
+
+[tool.comfy]
+PublisherId = "geekatplay"
+DisplayName = "Geekatplay Retro Game Maker"
+Icon = "https://raw.githubusercontent.com/GeekatplayStudio/ComfyUI-RetroGamesBuilder/main/docs/icon.png"
+Banner = "https://raw.githubusercontent.com/GeekatplayStudio/ComfyUI-RetroGamesBuilder/main/docs/registry-banner.png"
