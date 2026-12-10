@@ -25,6 +25,16 @@ def _remove_border_background(image):
             continue
         visited[y, x] = True
         pending.extend(((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))
+    if (pixels[:, :, 3] == 255).all():
+        # Flux softens outlines into a few pixels of pale fringe; peel the pale pixels touching the cleared background.
+        pale = np.abs(pixels[:, :, :3].astype(np.int16) - background).max(axis=2) < 110
+        for _ in range(4):
+            edge = np.zeros_like(visited)
+            edge[1:] |= visited[:-1]
+            edge[:-1] |= visited[1:]
+            edge[:, 1:] |= visited[:, :-1]
+            edge[:, :-1] |= visited[:, 1:]
+            visited |= edge & pale
     pixels[visited, 3] = 0
     return pixels, light
 
