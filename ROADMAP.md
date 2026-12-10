@@ -61,8 +61,8 @@ A belt-scrolling fighter: the hero walks along a street or corridor with some de
 
 An action adventure seen from above: an overworld of connected screens, caves and dungeons, keys and tools that open new areas, villagers with hints, and a guardian at the end of each dungeon.
 
-- **Reuses:** dungeon items, weapons, armor, inventory paper doll, chests and keys; story and storyteller pages.
-- **New:** a top-down engine with 4-direction movement, screen-by-screen camera, a map screen, tool-gated paths and a world builder that guarantees every gate's tool is reachable first.
+- **Reuses:** the top-down dungeon engine (overhead room maps, eight-direction walking and aiming, floor traps), dungeon items, weapons, armor, inventory paper doll, chests and keys; story and storyteller pages.
+- **New:** an overworld of screens with a screen-by-screen camera, a map screen, tool-gated paths and a world builder that guarantees every gate's tool is reachable first.
 - **Art:** four-direction character sheets (down, up, side). This is the largest art task: Flux.2 Klein needs explicit "head at the TOP edge" style wording to hold a view (see the shooter facing work), and each direction has to keep the same character.
 - **Testing:** a graph search over screens and gates, then a bot run through each dungeon.
 

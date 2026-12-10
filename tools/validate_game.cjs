@@ -252,6 +252,83 @@ async function attemptShooter(index, checkpoint, variant) {
   return { passed: false, reason: "Controller exhausted the stage time", final: state, ticks: horizon };
 }
 
+// Top-down controller: walks the floor grid to the next chest it needs (weapons first, then the key), then the guardian and
+// the exit, and stops to turn and attack any monster it can see in reach.
+async function attemptTopdown(index, checkpoint, variant) {
+  const api = window.retroValidation;
+  let state = await api.start(index, checkpoint);
+  const level = api.levels[index], grid = level.map, columns = grid[0].length;
+  const frames = [], events = [], trace = [];
+  const cellOf = (x, y) => [Math.floor(x / 32), Math.floor(y / 32)];
+  const floor = (x, y) => grid[y]?.[x] === ".";
+  // Every floor cell joined to the goal, pointing one step closer to it.
+  const fields = new Map();
+  const field = ([gx, gy]) => {
+    const key = gy * columns + gx;
+    if (fields.has(key)) return fields.get(key);
+    const next = new Map([[key, [gx, gy]]]), queue = [[gx, gy]];
+    for (const [x, y] of queue) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (floor(nx, ny) && !next.has(ny * columns + nx)) { next.set(ny * columns + nx, [x, y]); queue.push([nx, ny]); }
+    }
+    fields.set(key, next);
+    return next;
+  };
+  const sees = (x0, y0, x1, y1) => {
+    const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 12);
+    for (let n = 1; n < steps; n++) { const [cx, cy] = cellOf(x0 + (x1 - x0) * n / steps, y0 + (y1 - y0) * n / steps); if (grid[cy]?.[cx] === "#") return false; }
+    return true;
+  };
+  const scale = [1, 0.75, 1.25][variant % 3], extras = variant >= 3, wait = variant >= 6 ? (variant - 5) * 30 : 0;
+  const reach = { blade: 70, blaster: 400, laser: 480, throwable: 220, spirit: 270 };
+  let previousNext = false, previousPotion = false, lastEvent = "", stuck = 0, nudge = 0, previous = state;
+  const horizon = 9000;
+  for (let frame = 0; frame < horizon; frame++) {
+    if (state.finished) return { passed: true, frames, events, final: state, ticks: frame };
+    if (state.dead || state.lives < 3) return { passed: false, reason: "Player died", final: state, ticks: frame, trace };
+    const x = state.x, y = state.y, distance = enemy => Math.hypot(enemy.x - x, enemy.y - y);
+    const foes = state.enemies.filter(enemy => (enemy.kind !== "ghost" || state.weapons.includes("spirit")) && distance(enemy) < (enemy.kind === "ghost" ? 270 : 480) * scale
+      && sees(x, y, enemy.x, enemy.y)).sort((a, b) => distance(a) - distance(b));
+    const foe = foes[0];
+    let want = state.weapon;
+    if (foe) want = foe.kind === "ghost" ? "spirit" : ["laser", "blaster", ...(state.ammo > 0 && distance(foe) > 90 ? ["throwable"] : []), "blade"].find(name => state.weapons.includes(name));
+    const next = want !== state.weapon && !previousNext;
+    const input = { next, potion: state.hp <= 2 && state.potions > 0 && !previousPotion };
+    // Some routes start late, so the monsters are elsewhere when the hero arrives.
+    const waiting = frame < wait;
+    if (!waiting && foe && distance(foe) < reach[want] * scale) {
+      // Turn toward the monster in place and attack; the runtime's aim assist covers the last few degrees.
+      const dx = foe.x - x, dy = foe.y - y, length = Math.hypot(dx, dy) || 1, ax = Math.abs(dx) > length * 0.38 ? Math.sign(dx) : 0, ay = Math.abs(dy) > length * 0.38 ? Math.sign(dy) : 0;
+      Object.assign(input, { run: true, left: ax < 0, right: ax > 0, up: ay < 0, down: ay > 0, fire: !next && want === state.weapon });
+    } else if (!waiting) {
+      const chests = state.chests.filter(chest => !chest.opened && (chest.contents === "key" || chest.contents.startsWith("weapon:") || extras));
+      const goal = chests.find(chest => chest.contents.startsWith("weapon:")) || chests.find(chest => chest.contents === "key") || chests[0]
+        || (state.guardian && state.enemies.find(enemy => enemy.kind === "guardian")) || level.exit;
+      const flow = field(cellOf(goal.x, goal.y)), [cx, cy] = cellOf(x, y);
+      let step = flow.get(cy * columns + cx);
+      // Knocked onto a trap or into a corner: step back to a neighbor on the route.
+      if (!step) step = [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]].find(([nx, ny]) => flow.has(ny * columns + nx));
+      const [tx, ty] = step ? [step[0] * 32 + 16, step[1] * 32 + 16] : [goal.x, goal.y];
+      let dx = Math.abs(tx - x) > 3 ? Math.sign(tx - x) : 0, dy = Math.abs(ty - y) > 3 ? Math.sign(ty - y) : 0;
+      const blocked = Math.hypot(x - previous.x, y - previous.y) < 0.2 && (dx || dy);
+      stuck = blocked ? stuck + 1 : 0;
+      if (stuck > 30) { nudge = 20; stuck = 0; }
+      if (nudge > 0) { nudge--; [dx, dy] = dx ? [0, frame % 80 < 40 ? 1 : -1] : [frame % 80 < 40 ? 1 : -1, 0]; }
+      Object.assign(input, { left: dx < 0, right: dx > 0, up: dy < 0, down: dy > 0 });
+    }
+    if (frame % 5 === 0) { trace.push([frame, Math.round(x), Math.round(y), state.hp, state.weapon, foe?.kind || ""]); if (trace.length > 20) trace.shift(); }
+    const mask = Number(!!input.left) | Number(!!input.right) << 1 | Number(!!input.run) << 3 | Number(!!input.fire) << 4 | Number(!!input.next) << 5
+      | Number(!!input.potion) << 6 | Number(!!input.up) << 7 | Number(!!input.down) << 8;
+    if (frames.length && frames.at(-1)[0] === mask) frames.at(-1)[1]++; else frames.push([mask, 1]);
+    previous = state;
+    state = await api.step(input);
+    previousNext = input.next; previousPotion = input.potion;
+    const event = JSON.stringify([!!state.checkpoint, state.enemies.length, state.score, state.key, state.dead, state.finished]);
+    if (event !== lastEvent) { events.push([frame, Math.round(state.x * 100) / 100, Math.round(state.y * 100) / 100, event]); lastEvent = event; }
+  }
+  return { passed: false, reason: "Controller exhausted 150 seconds of simulation", final: state, ticks: horizon };
+}
+
 async function replayRoute(index, checkpoint, frames) {
   const api = window.retroValidation;
   let state = await api.start(index, checkpoint);
@@ -303,7 +380,8 @@ async function validate(root, options = {}) {
     }
     if (!ready) throw new Error("Runtime validation API did not become ready. Export the current runtime before validating.");
     const count = await cdp.evaluate("window.retroValidation.levels.length");
-    const attempt = await cdp.evaluate("'waves' in window.retroValidation.levels[0]") ? attemptShooter : attemptRoute;
+    const kind = await cdp.evaluate("(level => 'waves' in level ? 'shooter' : 'map' in level ? 'topdown' : 'route')(window.retroValidation.levels[0])");
+    const attempt = { shooter: attemptShooter, topdown: attemptTopdown, route: attemptRoute }[kind];
     const total = Math.min(count, options.levels ?? count);
     for (let index = 0; index < total; index++) {
       for (const checkpoint of [false, true]) {

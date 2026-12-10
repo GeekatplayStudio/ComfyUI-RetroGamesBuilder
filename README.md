@@ -6,7 +6,7 @@ Geekatplay Studio - Vladimir Chopine · [geekatplay.com](https://geekatplay.com)
 
 A ComfyUI node pack that turns one prompt into a complete, original, playable browser game. Pick a genre and a style, queue the workflow, and get a story, characters with animation, worlds, levels, music and a tested web build you can play by double-clicking `index.html`.
 
-- **Three genres:** run-and-jump platformer, side-view dungeon crawler, vertical scrolling shooter.
+- **Four genres:** run-and-jump platformer, side-view dungeon crawler, vertical scrolling shooter, top-down dungeon crawler.
 - **Seven styles:** fantasy, sci-fi, realistic, cartoon, steampunk, spooky, underwater, or "from prompt".
 - **Everything runs locally:** a local LLM plans the game, Flux.2 Klein draws it, ACE-Step 1.5 composes the music. No cloud services.
 - **Tested before export:** a headless browser plays every level and repairs sections it cannot finish, then tours every screen.
@@ -40,6 +40,14 @@ Rooms joined by doorways: monster halls, ledges, spike traps, haunted crypts and
 | ![Shooter gameplay](docs/screenshots/shooter-gameplay.png) | ![Shooter guardian](docs/screenshots/shooter-guardian.png) |
 
 The craft flies up while the world scrolls beneath it. Waves of fighters, gunships and ground turrets; power-ups widen the shot and grow the craft through three designs; options add helper drones; bombs clear the screen; a shield blocks one hit. Every world ends with a guardian firing aimed fans and bullet rings.
+
+### Top-down dungeon
+
+| Exploring | Guardian fight |
+| --- | --- |
+| ![Top-down gameplay](docs/screenshots/topdown-gameplay.png) | ![Top-down guardian](docs/screenshots/topdown-guardian.png) |
+
+The dungeon crawler seen from above, in the style of classic 8-bit home computer games: a map of rooms joined by doorways, walked and aimed in eight directions. Monster halls, pillar rooms, wall-stub mazes, floor traps, haunted crypts and treasure vaults; the same weapons, chests, keys, potions, armor and inventory as the side-view crawler. Shots home in on a monster within a few degrees of where the hero faces. Every dungeon ends with a guardian that fires rings of orbs.
 
 ### Characters
 
@@ -97,6 +105,7 @@ Open a workflow from `workflows/`, enter a prompt in the first node, and queue i
 | `advanced.json` | The same with a fixed seed and a 40-level campaign. |
 | `dungeon_crawler.json` | A dungeon crawler. |
 | `vertical_shooter.json` | A vertical shooter. |
+| `topdown_dungeon.json` | A top-down dungeon crawler. |
 | `portrait_platformer.json`, `portrait_dungeon.json`, `portrait_shooter.json` | Games starring people from photos (see below). |
 
 Counts come from the prompt: "with 12 levels in 3 dungeons" or "100 levels in eight worlds". The default is 30 levels in 5 worlds. Every workflow carries notes with these model links.
@@ -105,7 +114,7 @@ Counts come from the prompt: "with 12 levels in 3 dungeons" or "100 levels in ei
 
 The game is written to `ComfyUI/output/retro_games/<game title>/game`, with `game.zip` beside it. Double-click `game/index.html` to play, or upload the `game` folder to any static web host.
 
-**Controls:** keyboard (arrows or WASD, Space/Z jump or fire, Shift run, X attack or bomb, Esc/P pause), gamepad, and touch on phones and tablets. Dungeon crawlers add Q/E or 1–5 to switch weapons, H for a potion and I or Tab for the inventory.
+**Controls:** keyboard (arrows or WASD, Space/Z jump or fire, Shift run, X attack or bomb, Esc/P pause), gamepad, and touch on phones and tablets. Dungeon crawlers add Q/E or 1–5 to switch weapons, H for a potion and I or Tab for the inventory. In top-down dungeons the arrows walk in eight directions, Space, X or Z attacks and Shift turns to aim without walking.
 
 **Portraits:** connect a photo to `hero_portrait` on the Characters node, and optionally more to `guardian_portraits`. Each person becomes a pixel-art character in an adventure outfit plus a cartoon storyteller face for the story pages. Photos stay in the project's `source` folder; the exported game contains only the pixel art. Use photos only of people who agreed to it.
 
@@ -140,7 +149,7 @@ node tools/test_runtime.cjs <game folder> [shots]   # tours every screen in a he
 python tools/make_workflows.py                      # rebuilds workflows/
 ```
 
-Engines live in `web/engine`: `core.js` (menus, story, saves, shared level scene), `platformer.js`, `dungeon.js` (built on the platformer) and `shooter.js`. An export bundles the core plus its own genre's engine into `runtime.js`.
+Engines live in `web/engine`: `core.js` (menus, story, saves, shared level scene), `platformer.js`, `dungeon.js` (built on the platformer), `topdown.js` (built on the dungeon) and `shooter.js`. An export bundles the core plus its own genre's engine into `runtime.js`.
 
 ## Credits
 

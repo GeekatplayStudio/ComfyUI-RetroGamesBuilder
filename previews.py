@@ -74,7 +74,8 @@ def level_title(game, world_index, level_index, level):
                 f"{len(level['waves'])} waves, {enemies} enemies, {len(level['powerups'])} power-ups{guardian}")
     enemies = [enemy for enemy in level["enemies"] if enemy["kind"] != "guardian"]
     chests = f", {len(level['chests'])} chests" if "chests" in level else ""
-    return (f"World {world_index + 1}-{level_index + 1} · {level['name']} — {level['pattern']}, {level['width'] // 32} columns, "
+    size = f"{level['rooms']} rooms" if "map" in level else f"{level['width'] // 32} columns"
+    return (f"World {world_index + 1}-{level_index + 1} · {level['name']} — {level['pattern']}, {size}, "
             f"{len(enemies)} enemies, {len(level['coins'])} coins{chests}{guardian}")
 
 
@@ -202,6 +203,59 @@ def _paint_shooter(level, world_index, sky, assets):
     return image
 
 
+def _paint_topdown(level, world_index, assets):
+    """The overhead map: wall faces where floor lies below a wall, wall tops elsewhere, floor traps, coins, chests and monsters.
+    Rock that touches no floor is left to the backdrop, as in the game."""
+    image = Image.new("RGBA", (level["width"], level["height"]), "#2a2f3d")
+    draw = ImageDraw.Draw(image)
+    tiles = assets and assets[f"tiles_w{world_index}"]
+    rows = level["map"]
+    wall = lambda x, y: not (0 <= y < len(rows) and 0 <= x < len(rows[0])) or rows[y][x] == "#"
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if all(wall(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                continue
+            if cell == "#":
+                below = wall(x, y + 1)
+                frame, color = (3, "#4b4f63") if below else (0, "#7d6a55")
+            else:
+                frame, color = 2, "#b9b2a1"
+            if tiles:
+                image.alpha_composite(_sprite(tiles, frame, 32), (x * 32, y * 32))
+            else:
+                draw.rectangle((x * 32, y * 32, x * 32 + 31, y * 32 + 31), fill=color)
+            if cell == "^":
+                if tiles:
+                    image.alpha_composite(_sprite(tiles, 6, 32), (x * 32, y * 32))
+                else:
+                    draw.polygon([(x * 32, y * 32 + 30), (x * 32 + 16, y * 32 + 4), (x * 32 + 32, y * 32 + 30)], fill=TILE_COLORS["hazard"])
+
+    def place(name, point, color, radius):
+        if assets:
+            sprite = assets[name]
+            if sprite.height == 64 and sprite.width > 64:
+                sprite = _sprite(sprite, 0, 64)
+            if radius > 20:
+                sprite = sprite.resize((sprite.width * 3 // 2, sprite.height * 3 // 2), Image.Resampling.NEAREST)
+            image.alpha_composite(sprite, (point["x"] - sprite.width // 2, point["y"] - sprite.height + 10))
+        else:
+            draw.ellipse((point["x"] - radius, point["y"] - radius, point["x"] + radius, point["y"] + radius), fill=color)
+
+    for coin in level["coins"]:
+        if assets:
+            image.alpha_composite(_sprite(assets["items"], 0, 32), (coin["x"] - 16, coin["y"] - 16))
+        else:
+            draw.ellipse((coin["x"] - 8, coin["y"] - 8, coin["x"] + 8, coin["y"] + 8), fill="#ffd84a")
+    place("exit", level["exit"], "#c9b8ff", 20)
+    place("flag", level["checkpoint"], "#ffffff", 12)
+    for chest in level["chests"]:
+        place("chest", chest, "#a8642a", 14)
+    for enemy in sorted(level["enemies"], key=lambda enemy: enemy["y"]):
+        place(f"{enemy['kind']}_w{world_index}", enemy, ENEMY_COLORS[enemy["kind"]], 30 if enemy["kind"] == "guardian" else 14)
+    place("hero", level["spawn"], "#3bd16f", 14)
+    return image
+
+
 def level_map(game, world_index, level_index, assets=None):
     """Draw a whole level wrapped into rows on one preview canvas, schematic or with its generated art."""
     level = game["worlds"][world_index]["levels"][level_index]
@@ -219,6 +273,8 @@ def level_map(game, world_index, level_index, assets=None):
             piece = small.crop((0, max(0, bottom - rows), small.width, bottom))
             canvas.paste(piece, (column * (small.width + 10), SIZE[1] - 5 - piece.height), piece)
         return canvas
+    if "map" in level:
+        return frame(_paint_topdown(level, world_index, assets), level_title(game, world_index, level_index, level))
     painted = _paint_art(level, world_index, assets) if assets else _paint_schematic(level, game["worlds"][world_index]["background"])
     scale, gap = 0.5, 10
     rows = lambda s: math.ceil(level["width"] * s / SIZE[0])

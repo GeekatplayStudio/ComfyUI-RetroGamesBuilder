@@ -45,14 +45,15 @@ async function main(root, shots) {
     };
     const active = key => waitFor(`window.testGame?.scene.isActive(${JSON.stringify(key)})`);
     await cdp.send("Page.navigate", { url: origin }); await active("Title"); await delay(400);
-    const shooter = await evaluate("window.testGame.cache.json.get('game').genre === 'shooter'"), scene = shooter ? "Shooter" : "Play";
+    const genre = await evaluate("window.testGame.cache.json.get('game').genre"), shooter = genre === "shooter", topdown = genre === "topdown", dungeon = genre === "dungeon";
+    const scene = shooter ? "Shooter" : "Play";
     const key = async (name, type) => {
       const [code, keyCode] = KEYS[name];
       await cdp.send("Input.dispatchKeyEvent", { type, key: name, code: keyCode, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code });
     };
     const press = async name => { await key(name, "keyDown"); await delay(60); await key(name, "keyUp"); await delay(120); };
     const hold = async (name, ms) => { await key(name, "keyDown"); await delay(ms); await key(name, "keyUp"); };
-    const play = () => evaluate(`(() => { const s = window.testGame.scene.getScene('${scene}'), h = s.hero; return { x: h.x, paused: s.paused, intro: !!s.intro, time: s.elapsed, hud: s.hud.text, shots: s.shots.length ?? s.shots.getLength(), touch: s.children.list.filter(o => o.type === 'Arc' && o.input).length }; })()`);
+    const play = () => evaluate(`(() => { const s = window.testGame.scene.getScene('${scene}'), h = s.hero; return { x: h.x, y: h.y, paused: s.paused, intro: !!s.intro, time: s.elapsed, hud: s.hud.text, shots: s.missiles ? s.missiles.length : s.shots.length ?? s.shots.getLength(), touch: s.children.list.filter(o => o.type === 'Arc' && o.input).length }; })()`);
     let shot = 0;
     const screenshot = async name => {
       if (!shots) return;
@@ -80,6 +81,14 @@ async function main(root, shots) {
       await delay(500); await screenshot("powered-up"); await key(" ", "keyUp");
       assert.match((await play()).hud, /SCORE \d+[\s\S]*WORLD 1-1[\s\S]*LIVES \d/);
     });
+    else if (topdown) await check("keyboard walking in eight directions, shooting and HUD", async () => {
+      const before = await play(); await hold("ArrowRight", 500);
+      const moved = await play(); assert.ok(moved.x > before.x + 40);
+      await hold("ArrowDown", 400); assert.ok((await play()).y > moved.y + 30);
+      await evaluate("window.testGame.scene.getScene('Play').openChest({ contents: 'weapon:blaster', setTexture() {} })");
+      await key(" ", "keyDown"); await delay(300); assert.ok((await play()).shots > 0); await screenshot("gameplay"); await key(" ", "keyUp");
+      assert.match((await play()).hud, /SCORE \d+ .*WORLD 1-1 .*LIVES \d/);
+    });
     else await check("keyboard run, jump and HUD", async () => {
       const before = await play(); await hold("ArrowRight", 700);
       assert.ok((await play()).x > before.x + 60);
@@ -88,8 +97,7 @@ async function main(root, shots) {
       await delay(500); await screenshot("gameplay");
       assert.match((await play()).hud, /SCORE \d+ .*WORLD 1-1 .*LIVES \d/);
     });
-    const dungeon = await evaluate("window.testGame.cache.json.get('game').genre === 'dungeon'");
-    if (dungeon) await check("armor from chests shows on the inventory paper doll and the menu pauses play", async () => {
+    if (dungeon || topdown) await check("armor from chests shows on the inventory paper doll and the menu pauses play", async () => {
       assert.equal(await evaluate(`(() => { const play = window.testGame.scene.getScene('Play');
         for (const name of ["helmet", "body", "shield"]) play.openChest({ contents: "armor:" + name, setTexture() {} });
         return play.armorPoints; })()`), 3);
@@ -116,6 +124,7 @@ async function main(root, shots) {
       const last = await evaluate("window.testGame.cache.json.get('game').worlds.flatMap(world => world.levels).length - 1");
       await evaluate(`void window.testGame.scene.getScene('Title').scene.start('${scene}', { index: ${last} })`); await active(scene); await press("Enter");
       await evaluate(shooter ? "(() => { const s = window.testGame.scene.getScene('Shooter'); s.waves = []; s.pending = []; s.distance = s.level.length; s.invulnerable = 1e9; })()"
+        : topdown ? "(() => { const s = window.testGame.scene.getScene('Play'); s.hero.setPosition(s.guardian.x, s.guardian.y + 120); })()"
         : "(() => { const s = window.testGame.scene.getScene('Play'); s.hero.setPosition(s.guardian.x - 300, 500); })()");
       await delay(shooter ? 3500 : 900); await screenshot("guardian");
       assert.ok(await evaluate(`window.testGame.scene.getScene('${scene}').taunted`));
@@ -128,7 +137,7 @@ async function main(root, shots) {
       await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
       await cdp.send("Page.reload"); await active("Title");
       await evaluate(`void window.testGame.scene.getScene('Title').scene.start('${scene}', { index: 0 })`); await active(scene);
-      await delay(300); assert.equal((await play()).touch, shooter ? 2 : dungeon ? 6 : 5);
+      await delay(300); assert.equal((await play()).touch, shooter ? 2 : topdown ? 7 : dungeon ? 6 : 5);
       const rect = await evaluate("(() => { const r = document.querySelector('canvas').getBoundingClientRect(); return { x: r.x, y: r.y, scale: r.width / 960 }; })()");
       const at = (x, y) => [{ x: rect.x + x * rect.scale, y: rect.y + y * rect.scale, id: 1 }];
       await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: shooter ? at(480, 300) : at(890, 472) });
@@ -140,7 +149,7 @@ async function main(root, shots) {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(480, 400) });
         for (let x = 500; x <= 600; x += 20) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(x, 400) }); await delay(50); }
         await delay(300);
-      } else { await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(180, 472) }); await delay(700); }
+      } else { await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: topdown ? at(196, 432) : at(180, 472) }); await delay(700); }
       await screenshot("touch");
       await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       assert.ok((await play()).x > before.x + 60);

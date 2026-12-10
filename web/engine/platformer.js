@@ -117,9 +117,9 @@ Retro.engines.platformer = ({ W, H, TILE, spec, levels, save, run, validating, c
       text(this, W - 34, 34, "II", 18).setOrigin(0.5).setScrollFactor(0).setDepth(41);
       pause.on("pointerdown", () => this.togglePause());
     }
-    touchButton(name, x, label) {
-      const pad = this.add.circle(x, H - 68, 44, 0xffffff, 0.16).setStrokeStyle(3, 0xffffff, 0.45).setScrollFactor(0).setDepth(40).setInteractive();
-      text(this, x, H - 68, label, 26).setOrigin(0.5).setScrollFactor(0).setDepth(41);
+    touchButton(name, x, label, y = H - 68) {
+      const pad = this.add.circle(x, y, 44, 0xffffff, 0.16).setStrokeStyle(3, 0xffffff, 0.45).setScrollFactor(0).setDepth(40).setInteractive();
+      text(this, x, y, label, 26).setOrigin(0.5).setScrollFactor(0).setDepth(41);
       pad.on("pointerdown", () => { this.touch[name] = true; this.closeIntro(); });
       for (const event of ["pointerup", "pointerout"]) pad.on(event, () => { this.touch[name] = false; });
     }

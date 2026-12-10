@@ -382,6 +382,93 @@ class DungeonTests(unittest.TestCase):
         self.assertEqual(level["chests"], before["chests"])
 
 
+def topdown_spec(worlds=5):
+    spec = dungeon_spec(worlds)
+    for world in spec["worlds"]:
+        for level in world["levels"]:
+            level["pattern"] = level["pattern"].replace("towers", "maze")
+    return spec
+
+
+def topdown(prompt="Create an overhead castle crawler", seed=42, worlds=5):
+    return backend.build_campaign(backend.validate_spec(topdown_spec(worlds), prompt, "topdown"), seed)
+
+
+def floor_reached(level):
+    """Floor cells a walker reaches from the spawn; traps and walls stop it."""
+    start = (level["spawn"]["x"] // 32, level["spawn"]["y"] // 32)
+    seen, queue = {start}, [start]
+    for x, y in queue:
+        for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            if (nx, ny) not in seen and 0 <= ny < len(level["map"]) and 0 <= nx < len(level["map"][0]) and level["map"][ny][nx] == ".":
+                seen.add((nx, ny))
+                queue.append((nx, ny))
+    return seen
+
+
+class TopDownTests(unittest.TestCase):
+    def test_plan_takes_maze_rooms_and_keeps_the_dungeon_cast(self):
+        spec = backend.validate_spec(topdown_spec(), "castle", "topdown")
+        self.assertEqual(spec["genre"], "topdown")
+        with self.assertRaisesRegex(ValueError, "levels"):
+            backend.validate_spec(dungeon_spec(), "castle", "topdown")
+
+    def test_inventory_draws_overhead_tiles_and_the_animated_dungeon_cast(self):
+        inventory = backend.asset_inventory(backend.validate_spec(topdown_spec(2), "castle", "topdown"))
+        tasks = {task["id"]: task for task in inventory}
+        self.assertEqual([task["id"] for task in inventory if task["id"] in backend.ITEM_FRAMES["topdown"]], list(backend.ITEM_FRAMES["topdown"]))
+        self.assertEqual({tasks[name]["role"] for name in ("hero", "patrol_w1", "ghost_w1")} | {tasks["guardian_w0"]["role"]}, {"hero", "enemy", "guardian"})
+        self.assertIn("seen from directly above", tasks["platform_w1"]["prompt"])
+        self.assertIn("seen from directly above", tasks["brick_w1"]["prompt"])
+        self.assertIn("front face", tasks["ground_w1"]["prompt"])
+        self.assertIn("top-down dungeon game", tasks["splash"]["prompt"])
+        self.assertIn("chest_open", tasks)
+
+    def test_every_room_chest_monster_and_the_exit_can_be_reached(self):
+        game = topdown()
+        self.assertEqual(game, topdown())
+        levels = [level for world in game["worlds"] for level in world["levels"]]
+        self.assertEqual(len(levels), 30)
+        for level in levels:
+            with self.subTest(level=level["name"]):
+                reached = floor_reached(level)
+                cell = lambda point: (point["x"] // 32, point["y"] // 32)
+                for point in [level["checkpoint"], level["exit"], *level["chests"], *(enemy for enemy in level["enemies"] if enemy["kind"] != "ghost")]:
+                    self.assertIn(cell(point), reached, point)
+                self.assertTrue(level["chests"][0]["contents"].startswith("weapon:"))
+                self.assertEqual(sum(chest["contents"] == "key" for chest in level["chests"]), int(level["locked"]))
+                self.assertEqual(level["locked"], not level["guardian"])
+                self.assertEqual(any(enemy["kind"] == "guardian" for enemy in level["enemies"]), level["guardian"])
+                self.assertEqual(level["guardian_hp"] > 0, level["guardian"])
+                if any(enemy["kind"] == "ghost" for enemy in level["enemies"]):
+                    self.assertIn("weapon:spirit", [chest["contents"] for chest in level["chests"]])
+                self.assertEqual(len(level["map"]) * 32, level["height"])
+                self.assertTrue(all(len(row) * 32 == level["width"] and row[0] == row[-1] == "#" for row in level["map"]))
+        self.assertGreater(levels[-1]["rooms"], levels[0]["rooms"])
+
+    def test_repair_clears_the_loss_site_or_weakens_the_guardian(self):
+        game = topdown(worlds=1)
+        levels = game["worlds"][0]["levels"]
+        level = next(level for level in levels if not level["guardian"] and len(level["enemies"]) > 2)
+        boss = levels[-1]
+        enemy, hp = next(enemy for enemy in level["enemies"]), boss["guardian_hp"]
+        lost = {"x": enemy["x"], "y": enemy["y"]}
+        repairs = backend.repair_failed_sections(game, {"results": [{"level": levels.index(level), "passed": False, "final": lost},
+                                                                    {"level": len(levels) - 1, "passed": False, "final": {"x": 16, "y": 16, "guardian": True}}]})
+        self.assertEqual([repair["substitution"] for repair in repairs], ["cleared monsters and traps", "weaker guardian"])
+        self.assertNotIn(enemy, level["enemies"])
+        self.assertLess(boss["guardian_hp"], hp)
+
+    def test_level_previews_fit_the_canvas(self):
+        game = topdown(worlds=1)
+        art = {"hero": Image.new("RGBA", (448, 64)), "items": Image.new("RGBA", (19 * 32, 32)), "flag": Image.new("RGBA", (32, 64)),
+               "exit": Image.new("RGBA", (64, 96)), "chest": Image.new("RGBA", (48, 40)), "tiles_w0": Image.new("RGBA", (224, 32)),
+               **{f"{kind}_w0": Image.new("RGBA", (256, 64)) for kind in ("patrol", "hopper", "flyer", "ghost", "guardian")}}
+        for assets in (None, art):
+            self.assertEqual(previews.level_map(game, 0, 5, assets).size, previews.SIZE)
+        self.assertIn("rooms", previews.level_list(game))
+
+
 def shooter_spec(worlds=5):
     spec = game_spec(worlds)
     spec["hero"] = {"name": "Comet", "description": "a silver jet", "pilot": "a brave pilot", "upgrade": "twin wing cannons", "final": "golden wings"}

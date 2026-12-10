@@ -140,7 +140,7 @@ Plan = io.Custom("RETRO_PLAN")
 Campaign = io.Custom("RETRO_CAMPAIGN")
 Assets = io.Custom("RETRO_ASSETS")
 Music = io.Custom("RETRO_MUSIC")
-GENRES = ("platformer", "dungeon", "shooter")
+GENRES = ("platformer", "dungeon", "shooter", "topdown")
 # Setting and art direction added to the prompt; "from prompt" leaves the prompt as written.
 STYLES = {"from prompt": "", "fantasy": "high fantasy with magic, dragons, castles and enchanted lands",
           "sci-fi": "science fiction with starships, alien worlds, robots and lasers",
@@ -348,7 +348,8 @@ class RetroPlan(io.ComfyNode):
                                  tooltip="0 uses the prompt/default 30. Other positive counts build that many levels."),
                     io.Combo.Input("genre", options=GENRES, default="platformer", optional=True,
                                    tooltip="platformer: run-and-jump worlds. dungeon: side-view dungeon rooms with weapons, chests, keys, ghosts and armor. "
-                                           "shooter: vertical scrolling shooter; the craft grows with power-ups, launches bombs and fights a guardian per world."),
+                                           "shooter: vertical scrolling shooter; the craft grows with power-ups, launches bombs and fights a guardian per world. "
+                                           "topdown: overhead dungeon rooms walked in eight directions, with the dungeon's weapons, chests, keys, ghosts and armor."),
                     io.Combo.Input("style", options=list(STYLES), default="from prompt", optional=True,
                                    tooltip="Setting and art style for the story, characters, art and music. from prompt: only your prompt decides."),
                     io.String.Input("project_id", optional=True, default="",
@@ -503,7 +504,8 @@ class RetroArt(io.ComfyNode):
             # Dungeons have no reward blocks; their wall masonry fills the brick and reward frames.
             assets[f"tiles_w{index}"] = build_tileset(ground, platform, brick, assets.pop(f"reward_w{index}", brick), hazard)
         assets["items"] = build_items(assets.pop("collectible"), *(assets.pop(name) for name in ITEM_FRAMES[spec["genre"]]))
-        tile_names = {"dungeon": ("floor", "fill", "ledge", "wall", "", "", "hazard"), "shooter": ()}.get(
+        tile_names = {"dungeon": ("floor", "fill", "ledge", "wall", "", "", "hazard"), "topdown": ("wall face", "", "floor", "wall top", "", "", "hazard"),
+                      "shooter": ()}.get(
             spec["genre"], ("ground", "fill", "platform", "brick", "reward", "used", "hazard"))
         kits = [art_kit(f"World {index + 1} art kit · {spec['worlds'][index]['name']}", index, assets, ITEM_FRAMES[spec["genre"]], tile_names)
                 for index in range(worlds)]
@@ -529,7 +531,8 @@ class RetroMusic(io.ComfyNode):
         settings = [stamp, file_hash(ROOT / "music.py"), config.get("music_steps"), config.get("music_cfg")]
         records_path = local_file(cache, "music.json")
         records = read_json(records_path)
-        tracks = music_tracks(plan["spec"], plan["spec"]["genre"])
+        # A top-down dungeon plays the dungeon's music; music.py stays unchanged because its hash keys every saved track.
+        tracks = music_tracks(plan["spec"], {"topdown": "dungeon"}.get(plan["spec"]["genre"], plan["spec"]["genre"]))
         progress = comfy.utils.ProgressBar(len(tracks))
         renderer, paths, previews, lines = None, {}, [], []
         for index, track in enumerate(tracks):

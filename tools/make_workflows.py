@@ -51,7 +51,7 @@ Nothing downloads automatically. Put each file in the folder shown; the names ar
 USAGE = """## How to use
 
 1. Write your game idea in **1 · Story & Game Plan**. Name a count to change the campaign size, for example "60 levels in six worlds".
-   Pick a **genre** (platformer, dungeon crawler or vertical shooter) and a **style** (fantasy, sci-fi, realistic, cartoon, steampunk, spooky, underwater, or "from prompt" to let your prompt decide).
+   Pick a **genre** (platformer, dungeon crawler, vertical shooter or top-down dungeon) and a **style** (fantasy, sci-fi, realistic, cartoon, steampunk, spooky, underwater, or "from prompt" to let your prompt decide).
 2. Queue the workflow once. Every step previews its work: story, level maps, animated characters, art, music, and the finished levels.
 3. On **6 · Build, Test & Export Game**, press **Play** to try the game, **Download ZIP** to share it, or regenerate one asset or world.
 
@@ -161,6 +161,10 @@ WORKFLOWS = (
      "with 30 levels in five worlds.", -1, "Prompt to Vertical Shooter", "shooter", "sci-fi",
      "One prompt makes a vertical scrolling shooter: the craft flies up while the world scrolls beneath it, shoots enemy waves, collects "
      "power-ups that make it grow, launches bombs and fights a guardian at the end of every world. Change **style** for fantasy, realistic and more."),
+    ("topdown_dungeon.json", "Create a top-down dungeon crawler in the style of classic 8-bit home computer games, about a young wizard exploring "
+     "a sunken temple, with 30 levels in five dungeons.", -1, "Prompt to Top-Down Dungeon", "topdown", "from prompt",
+     "One prompt makes an overhead dungeon crawler in the classic 8-bit style: rooms walked in eight directions, weapons, chests, keys, "
+     "floor traps, ghosts, armor and a guardian at the end of every dungeon."),
     ("portrait_shooter.json", "Create a vertical scrolling shooter where a brave dragon rider protects the cloud kingdom from a stormy sorcerer's flying army.", -1,
      "Portraits to Vertical Shooter", "shooter", "fantasy",
      "Turn photos of people into the pilot and the guardians of a vertical shooter. Their funny pixel-art faces tell the story beside the playfield."),
