@@ -82,7 +82,7 @@ The export panel has Play, Download ZIP and Validation links, an embedded previe
    git clone https://github.com/GeekatplayStudio/ComfyUI-RetroGamesBuilder.git
    ```
    No extra Python packages are needed.
-2. Run a local LLM server with a `/v1/chat/completions` endpoint. The default is [Ollama](https://ollama.com/download) with `gemma3:12b` (`ollama pull gemma3:12b`) at `http://127.0.0.1:11434`. Only loopback addresses are accepted. The model is unloaded after planning so the image model gets the VRAM.
+2. Run a local LLM server with a `/v1/chat/completions` endpoint. The default is [Ollama](https://ollama.com/download) with `gemma3:12b` (`ollama pull gemma3:12b`) at `http://127.0.0.1:11434`. Only loopback addresses are accepted. If nothing answers on Ollama's port, the planner starts an installed Ollama itself. The model is unloaded after planning so the image model gets the VRAM.
 3. Image models (Flux.2 Klein 4B):
    - [flux-2-klein-4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/diffusion_models/flux-2-klein-4b.safetensors) → `models/diffusion_models`
    - [qwen_3_4b.safetensors](https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors) → `models/text_encoders`

@@ -2,6 +2,7 @@
 import copy
 import json
 from pathlib import Path
+import socket
 import sys
 import tempfile
 import unittest
@@ -135,6 +136,22 @@ class PlanTests(unittest.TestCase):
     def test_an_unreadable_name_review_fails_clearly(self):
         with patch.object(backend, "ask_planner", return_value="not json"), self.assertRaisesRegex(ValueError, "review the game's names"):
             backend.review_names(backend.validate_spec(game_spec(1), "Dragons"), {"llm_model": "test"})
+
+
+class PlannerServerTests(unittest.TestCase):
+    def test_a_missing_llm_server_fails_clearly(self):
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        config = {"llm_url": f"http://127.0.0.1:{port}/v1/chat/completions", "llm_model": "gemma3:12b"}
+        with patch.object(backend, "start_ollama", return_value=False) as start, self.assertRaisesRegex(RuntimeError, "No local LLM is running"):
+            backend.ask_planner(config, "system", "brief", "test", {}, 0.5, 1)
+        start.assert_called_once_with("127.0.0.1", port)
+
+    def test_ollama_starts_only_for_its_own_port(self):
+        with patch.object(backend.subprocess, "Popen") as popen:
+            self.assertFalse(backend.start_ollama("127.0.0.1", 1234))
+        popen.assert_not_called()
 
 
 class CampaignTests(unittest.TestCase):

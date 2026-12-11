@@ -3,14 +3,19 @@ import base64
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import random
 import re
 import shutil
+import socket
 import struct
+import subprocess
 import tempfile
+import time
 import wave
 import zipfile
+from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -351,6 +356,22 @@ ENGINES = {"platformer": ("core", "platformer"), "dungeon": ("core", "platformer
 BRAND = "Geekatplay Studio - Vladimir Chopine"
 
 
+def start_ollama(host, port):
+    """Start an installed Ollama when llm_url names its default port; True once it accepts connections."""
+    program = shutil.which("ollama") or Path(os.environ.get("LOCALAPPDATA", ""), "Programs", "Ollama", "ollama.exe")
+    if port != 11434 or not Path(program).is_file():
+        return False
+    subprocess.Popen([str(program), "serve"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), start_new_session=True)
+    for _ in range(60):
+        try:
+            socket.create_connection((host, port), timeout=1).close()
+            return True
+        except OSError:
+            time.sleep(0.5)
+    return False
+
+
 def ask_planner(config, system_prompt, brief, name, schema, temperature, seed):
     """One JSON reply from the local planner model; the request and the response stay on loopback."""
     url = config.get("llm_url", "http://127.0.0.1:11434/v1/chat/completions")
@@ -373,7 +394,16 @@ def ask_planner(config, system_prompt, brief, name, schema, temperature, seed):
     # Ignore system proxy settings.
     opener = build_opener(ProxyHandler({}), LocalOnlyRedirects())
     request = Request(url, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-    with opener.open(request, timeout=config.get("llm_timeout", 300)) as response:
+    timeout = config.get("llm_timeout", 300)
+    try:
+        response = opener.open(request, timeout=timeout)
+    except URLError as error:
+        if not isinstance(error.reason, ConnectionRefusedError):
+            raise
+        if not start_ollama(parsed.hostname, parsed.port):
+            raise RuntimeError(f"No local LLM is running at {url}. Start Ollama (or the server llm_url names) with {config['llm_model']}, then queue again.") from None
+        response = opener.open(request, timeout=timeout)
+    with response:
         result = json.load(response)
     content = result["choices"][0]["message"]["content"].strip()
     if content.startswith("```"):
