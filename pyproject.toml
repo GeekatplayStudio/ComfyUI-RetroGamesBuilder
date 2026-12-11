@@ -1,6 +1,6 @@
 [project]
 name = "geekatplay-retro-game-maker"
-description = "Turn one prompt into a complete, original, playable retro browser game: platformer, dungeon crawler or vertical shooter. A local LLM plans the story and levels, Flux.2 Klein draws and animates the characters, ACE-Step 1.5 writes the music, and a headless browser tests every level before export. Fully local. By Geekatplay Studio - Vladimir Chopine."
+description = "Turn one prompt into a complete, original, playable retro browser game: platformer, dungeon crawler, vertical shooter or top-down dungeon. A local LLM plans the story and levels, Flux.2 Klein draws and animates the characters, ACE-Step 1.5 writes the music, and a headless browser tests every level before export. Fully local. By Geekatplay Studio - Vladimir Chopine."
 version = "1.2.0"
 license = { file = "LICENSE" }
 authors = [{ name = "Geekatplay Studio - Vladimir Chopine" }]
